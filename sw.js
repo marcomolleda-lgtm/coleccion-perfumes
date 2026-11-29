@@ -1,63 +1,8 @@
-const CACHE = 'perfumes-v102';
-const ASSETS = ['./index.html', './manifest.json', './icon-180-v12.png', './icon-192-v12.png', './icon-512-v12.png', './icon-192-maskable-v12.png', './icon-512-maskable-v12.png', './sample-chanel5-v1.jpg', './sample-chanel5-2-v1.jpg', './sample-chanel5-3-v1.jpg', './scentic-joy-v1.jpg', './scentic-joy-thumb-v1.webp', './scentic-joy-v2.webp', './notas/rosa.webp', './notas/rosa-grande.webp', './notas/violeta.webp', './notas/violeta-grande.webp', './notas/vetiver.webp', './notas/vetiver-grande.webp', './notas/algalia.webp', './notas/algalia-grande.webp', './notas/limon.webp', './notas/limon-grande.webp', './notas/canela.webp', './notas/canela-grande.webp', './notas/castoreo.webp', './notas/castoreo-grande.webp', './notas/ambar.webp', './notas/ambar-grande.webp', './notas/manzana.webp', './notas/manzana-grande.webp', './notas/vainilla.webp', './notas/vainilla-grande.webp', './notas/clavel.webp', './notas/clavel-grande.webp', './notas/lavanda.webp', './notas/lavanda-grande.webp', './notas/pachuli.webp', './notas/pachuli-grande.webp', './notas/naranja.webp', './notas/naranja-grande.webp', './notas/neroli.webp', './notas/neroli-grande.webp', './notas/melon.webp', './notas/melon-grande.webp', './notas/iris.webp', './notas/iris-grande.webp', './notas/cedro.webp', './notas/cedro-grande.webp', './notas/tuberosa.webp', './notas/tuberosa-grande.webp', './notas/jazmin.webp', './notas/jazmin-grande.webp', './notas/gardenia.webp', './notas/gardenia-grande.webp', './notas/magnolia.webp', './notas/magnolia-grande.webp', './notas/jacinto.webp', './notas/jacinto-grande.webp', './notas/cistus.webp', './notas/cistus-grande.webp', './notas/habatonka.webp', './notas/habatonka-grande.webp', './notas/albahaca.webp', './notas/albahaca-grande.webp', './notas/menta.webp', './notas/menta-grande.webp', './notas/pimientarosa.webp', './notas/pimientarosa-grande.webp', './notas/ambroxan.webp', './notas/ambroxan-grande.webp', './notas/sandia.webp', './notas/sandia-grande.webp', './notas/hojavioleta.webp', './notas/hojavioleta-grande.webp', './notas/frutosrojos.webp', './notas/frutosrojos-grande.webp', './notas/liriovalles.webp', './notas/liriovalles-grande.webp', './notas/pino.webp', './notas/pino-grande.webp', './notas/ylangylang.webp', './notas/ylangylang-grande.webp'];
-
-self.addEventListener('install', function(e) {
-  e.waitUntil(
-    caches.open(CACHE).then(function(cache) {
-      // cache.add each file separately so one slow/missing file (e.g. a CDN
-      // propagation delay right after deploying) doesn't block the whole
-      // update — previously cache.addAll() failed all-or-nothing here.
-      return Promise.all(
-        ASSETS.map(function(url) {
-          return cache.add(url).catch(function(err) {
-            console.warn('sw: failed to precache', url, err);
-          });
-        })
-      );
-    })
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', function(e) {
-  e.waitUntil(
-    caches.keys().then(function(keys) {
-      return Promise.all(
-        keys.filter(function(key) { return key.indexOf('perfumes-') === 0 && key !== CACHE; })
-            .map(function(key) { return caches.delete(key); })
-      );
-    })
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', function(e) {
-  // For the HTML page itself: always try the network first, so users get
-  // the latest version as soon as it's deployed. Only fall back to the
-  // cached copy if there's no connection (offline support).
-  var isHTML = e.request.mode === 'navigate' ||
-    (e.request.method === 'GET' && (e.request.headers.get('accept') || '').includes('text/html'));
-
-  if (isHTML) {
-    e.respondWith(
-      fetch(e.request).then(function(response) {
-        var copy = response.clone();
-        caches.open(CACHE).then(function(cache) { cache.put(e.request, copy); });
-        return response;
-      }).catch(function() {
-        return caches.match(e.request).then(function(cached) {
-          return cached || caches.match('./index.html');
-        });
-      })
-    );
-    return;
-  }
-
-  // For everything else (images, icons, manifest): cache-first is fine,
-  // these don't change often and this keeps the app fast/offline-capable.
-  e.respondWith(
-    caches.match(e.request).then(function(response) {
-      return response || fetch(e.request);
-    })
-  );
+const CACHE = 'notas-v3';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).then(r => { if (r.ok && new URL(e.request.url).origin === location.origin) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); } return r; }).catch(() => caches.match(e.request).then(m => m || caches.match('index.html'))));
 });
