@@ -1222,6 +1222,8 @@
   /* Adorno: la S de Scentic, centrada, encima de la frase final (altura = tamaño; cambiar solo este número) */
   #atlas-body img.atlas-s { display: block; height: 56px; width: auto; margin: 38px auto 4px; }
   #atlas-body img.atlas-s + p.atlas-outro { margin-top: 14px; }
+  /* S justo encima de la frase final: espacio superior igualado al inferior (14px); cambiar solo este número */
+  #atlas-body img.atlas-s.atlas-s-outro { margin-top: 14px; }
   .atlas-syn { margin: -6px 0 16px; font-family: 'Jost', sans-serif; font-size: 19px; font-weight: 400; line-height: 1.4; color: #000; }
   .atlas-syn[hidden] { display: none; }
   .atlas-crumb { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -13453,7 +13455,7 @@ function fillAtlasEntry() {
       body.appendChild(p);
     });
   });
-  if (x.outro) { body.appendChild(atlasS()); const o = document.createElement('p'); o.className = 'atlas-outro'; o.textContent = x.outro; body.appendChild(o); }
+  if (x.outro) { const so = atlasS(); so.classList.add('atlas-s-outro'); body.appendChild(so); const o = document.createElement('p'); o.className = 'atlas-outro'; o.textContent = x.outro; body.appendChild(o); }
   else if (!sBeforeLast) { body.appendChild(atlasS()); }
   document.getElementById('atlas-sign').textContent = e.sign;
 }
