@@ -1235,6 +1235,13 @@
   .atlas-search-box[hidden] { display: none; }
   .atlas-search-input { width: 100%; box-sizing: border-box; padding: 8px 2px; border: none; border-bottom: 1px solid var(--border, #e4e2dc); border-radius: 0; background: transparent; -webkit-appearance: none; appearance: none; font-family: 'Jost', sans-serif; font-size: 16px; color: var(--text); outline: none; }
   .atlas-search-input:focus { border-bottom-color: var(--text-muted); }
+  .atlas-sort { display: flex; align-items: center; gap: 26px; margin: 2px 0 14px; }
+  .atlas-sort-btn { display: flex; align-items: center; min-height: 34px; padding: 0; border: none; border-bottom: 1px solid transparent; border-radius: 0; background: none; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 400; letter-spacing: .4px; color: var(--text-muted); opacity: .75; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .atlas-sort-btn svg { width: 19px; height: 19px; }
+  .atlas-sort-btn:active { opacity: .5; }
+  .atlas-sort-btn[aria-pressed="true"] { opacity: 1; color: var(--text); border-bottom-color: var(--text-muted); }
+  .atlas-group { margin: 22px 0 0; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); }
+  .atlas-group:first-child { margin-top: 6px; }
   .atlas-none { padding: 18px 0; font-family: 'Jost', sans-serif; font-size: 15px; color: var(--text-muted); }
   #atlas-body p { margin: 0 0 1.1em; font-family: 'Jost', sans-serif; font-size: 17.5px; line-height: 1.75; color: var(--text); }
 
@@ -1745,6 +1752,11 @@
     <div class="sq-label" data-i18n="atlas_section">Atlas</div>
     <button class="atlas-search-btn" id="atlas-search-btn" onclick="atlasToggleSearch()" title="Buscar" aria-label="Buscar" aria-expanded="false" data-i18n-title="atlas_search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button>
     <div class="page-title sq-page-title" data-i18n="atlas_card_title">Notas olfativas</div>
+    <div class="atlas-sort" id="atlas-sort" role="group" aria-label="Ordenar">
+      <button type="button" class="atlas-sort-btn" data-sort="abc" aria-pressed="true" onclick="atlasSetSort('abc')" title="Orden alfabético" aria-label="Orden alfabético" data-i18n-title="atlas_sort_abc">abc</button>
+      <button type="button" class="atlas-sort-btn" data-sort="recent" aria-pressed="false" onclick="atlasSetSort('recent')" title="Más recientes primero" aria-label="Más recientes primero" data-i18n-title="atlas_sort_recent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><polyline points="12,7 12,12 15.5,14"/></svg></button>
+      <button type="button" class="atlas-sort-btn" data-sort="family" aria-pressed="false" onclick="atlasSetSort('family')" data-i18n="atlas_sort_family">Familia</button>
+    </div>
     <div class="atlas-search-box" id="atlas-search-box" hidden><input class="atlas-search-input" id="atlas-search-input" type="text" placeholder="Buscar" data-i18n-placeholder="atlas_search" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="renderAtlas()" onkeydown="if(event.key==='Escape')atlasToggleSearch(false)"/></div>
     <div id="atlas-list"></div>
   </div>
@@ -4859,6 +4871,7 @@ const I18N = {
     add_photo_line1: "AÑADIR", add_photo_line2: "IMAGEN", add_image_alt: "Añadir imagen",
     title_back: "Volver",
     atlas_search: "Buscar", atlas_none: "Sin resultados.",
+    atlas_sort_abc: "Orden alfabético", atlas_sort_recent: "Más recientes primero", atlas_sort_family: "Familia", atlas_fam_other: "Otras",
     video_thumbnail_alt: "Miniatura del vídeo",
     field_notes: "Notas olfativas", field_comments: "Comentarios", field_photo_credit: "Créditos de la foto", video_label_short: "Vídeo",
     field_concentration: "Concentración",
@@ -4954,6 +4967,7 @@ const I18N = {
     add_photo_line1: "ADD", add_photo_line2: "PHOTO", add_image_alt: "Add image",
     title_back: "Back",
     atlas_search: "Search", atlas_none: "No results.",
+    atlas_sort_abc: "Alphabetical order", atlas_sort_recent: "Newest first", atlas_sort_family: "Family", atlas_fam_other: "Other",
     video_thumbnail_alt: "Video thumbnail",
     field_notes: "Olfactory notes", field_comments: "Comments", field_photo_credit: "Photo credit", video_label_short: "Video",
     field_concentration: "Concentration",
@@ -14581,6 +14595,49 @@ function atlasToggleSearch(force) {
 }
 function _atlasSyn(e, l) { return (e.syn && (e.syn[l] || e.syn.en)) || []; }
 function _atlasLast() { return ATLAS_ENTRIES[ATLAS_ENTRIES.length - 1]; }
+// ── Orden de la lista: abc / reciente / familia ──
+// Familia olfativa de cada ficha (para cambiar una nota de familia, muévela de una lista a otra).
+const ATLAS_FAMILY_NOTES = {
+  citrica: ['limon', 'naranja', 'bergamota', 'pomelo', 'yuzu', 'mandarina'],
+  floral: ['rosa', 'violeta', 'clavel', 'neroli', 'tuberosa', 'jazmin', 'gardenia', 'magnolia', 'jacinto', 'liriovalles', 'ylangylang', 'geranio', 'heliotropo', 'mimosa', 'peonia', 'iris'],
+  frutal: ['manzana', 'melon', 'sandia', 'frutosrojos', 'pera', 'melocoton', 'frambuesa', 'fresa', 'grosellanegra'],
+  especiada: ['canela', 'pimientarosa', 'pimientanegra', 'jengibre', 'cardamomo'],
+  aromatica: ['lavanda', 'albahaca', 'menta'],
+  verde: ['hojavioleta', 'ruibarbo'],
+  amaderada: ['vetiver', 'cedro', 'sandalo', 'pachuli', 'pino', 'oud'],
+  ambarada: ['ambar', 'ambroxan', 'cistus', 'incienso', 'tabaco'],
+  gourmand: ['vainilla', 'habatonka', 'coco', 'cacao', 'chocolate', 'cafe', 'caramelo'],
+  almizclada: ['almizcle', 'almizclenatural', 'whitemusk'],
+  animal: ['algalia', 'castoreo', 'cuero'],
+  chipre: ['musgoderoble'],
+};
+const ATLAS_FAMILY = {};
+Object.keys(ATLAS_FAMILY_NOTES).forEach(function(f) { ATLAS_FAMILY_NOTES[f].forEach(function(id) { ATLAS_FAMILY[id] = f; }); });
+const ATLAS_FAMILY_LABEL = {citrica:{es:'Cítrica',en:'Citrus'}, floral:{es:'Floral',en:'Floral'}, frutal:{es:'Frutal',en:'Fruity'}, especiada:{es:'Especiada',en:'Spicy'}, aromatica:{es:'Aromática',en:'Aromatic'}, verde:{es:'Verde',en:'Green'}, amaderada:{es:'Amaderada',en:'Woody'}, ambarada:{es:'Ambarada',en:'Amber'}, gourmand:{es:'Gourmand',en:'Gourmand'}, almizclada:{es:'Almizclada',en:'Musky'}, animal:{es:'Animal',en:'Animalic'}, chipre:{es:'Chipre',en:'Chypre'}};
+let _atlasSort = 'abc';
+try { const sv = localStorage.getItem('scentic-atlas-sort'); if (sv === 'abc' || sv === 'recent' || sv === 'family') _atlasSort = sv; } catch (err) {}
+function _atlasFamLabel(id) {
+  const f = ATLAS_FAMILY[id], d = I18N[currentLang] || I18N.en;
+  if (!f) return d.atlas_fam_other || I18N.en.atlas_fam_other;
+  return ATLAS_FAMILY_LABEL[f][currentLang] || ATLAS_FAMILY_LABEL[f].en;
+}
+function _atlasAlpha(a, b) { return _atlasText(a).title.localeCompare(_atlasText(b).title, currentLang, { sensitivity: 'base' }); }
+function _atlasSortItems(items) {
+  if (_atlasSort === 'recent') { items.reverse(); return; }   // la última ficha añadida va primero
+  if (_atlasSort === 'family') {
+    items.sort(function(a, b) {
+      const fa = _atlasFamLabel(a.id), fb = _atlasFamLabel(b.id);
+      return fa === fb ? _atlasAlpha(a, b) : fa.localeCompare(fb, currentLang, { sensitivity: 'base' });
+    });
+    return;
+  }
+  items.sort(_atlasAlpha);
+}
+function atlasSetSort(m) {
+  _atlasSort = m;
+  try { localStorage.setItem('scentic-atlas-sort', m); } catch (err) {}
+  renderAtlas();
+}
 function renderAtlas() {
   const last = _atlasLast();
   if (last) {
@@ -14590,21 +14647,26 @@ function renderAtlas() {
   }
   const list = document.getElementById('atlas-list'); if (!list) return;
   list.textContent = '';
+  document.querySelectorAll('#atlas-sort .atlas-sort-btn').forEach(function(bt) { bt.setAttribute('aria-pressed', bt.getAttribute('data-sort') === _atlasSort ? 'true' : 'false'); if (bt.title) bt.setAttribute('aria-label', bt.title); });
   const inp = document.getElementById('atlas-search-input');
   const q = _atlasNorm(inp ? inp.value : '').trim();
-  const items = ATLAS_ENTRIES.slice().sort(function(a, b) {
-    return _atlasText(a).title.localeCompare(_atlasText(b).title, currentLang, { sensitivity: 'base' });
-  }).filter(function(e) {
+  const items = ATLAS_ENTRIES.slice().filter(function(e) {
     if (!q) return true;
     if (Object.keys(e.t).some(function(l) { return _atlasNorm(e.t[l].title).indexOf(q) > -1; })) return true;
     return Object.keys(e.syn || {}).some(function(l) { return e.syn[l].some(function(w) { return _atlasNorm(w).indexOf(q) > -1; }); });
   });
+  _atlasSortItems(items);
   if (!items.length) {
     const n = document.createElement('div'); n.className = 'atlas-none';
     n.textContent = (I18N[currentLang] || I18N.en).atlas_none || I18N.en.atlas_none;
     list.appendChild(n);
   }
+  let _lastFam = null;
   items.forEach(function(e) {
+    if (_atlasSort === 'family') {
+      const fl = _atlasFamLabel(e.id);
+      if (fl !== _lastFam) { const gh = document.createElement('div'); gh.className = 'atlas-group'; gh.textContent = fl; list.appendChild(gh); _lastFam = fl; }
+    }
     const b = document.createElement('button'); b.className = 'atlas-item';
     b.onclick = function() { openAtlasEntry(e.id); };
     b.innerHTML = '<img alt="" src="' + e.thumb + '"><div class="atlas-item-title"></div>';
