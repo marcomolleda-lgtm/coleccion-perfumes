@@ -1245,6 +1245,26 @@
   .atlas-group:first-child { margin-top: 6px; }
   .atlas-none { padding: 18px 0; font-family: 'Jost', sans-serif; font-size: 15px; color: var(--text-muted); }
   #atlas-body p { margin: 0 0 1.1em; font-family: 'Jost', sans-serif; font-size: 17.5px; line-height: 1.75; color: var(--text); }
+  /* ── PERFUMISTAS ── */
+  #modal-perf .page-inner, #modal-perf-entry .page-inner { text-align: left; }
+  .perf-item { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 0; border: none; border-bottom: 1px solid var(--border, #e4e2dc); background: none; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .perf-item:active { opacity: .7; }
+  .perf-thumb { flex: none; width: 48px; height: 64px; border-radius: 9px; object-fit: cover; display: block; }
+  .perf-ph { flex: none; width: 48px; height: 64px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: var(--border, #e4e2dc); font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 20px; color: var(--text-muted); }
+  .perf-item-title { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 26px; line-height: 1.1; color: var(--text); }
+  .perf-item-meta { margin-top: 4px; font-family: 'Jost', sans-serif; font-size: 14px; color: var(--text-muted); }
+  .perf-card { display: flex; align-items: center; gap: 18px; }
+  .perf-card .sq-title { margin-top: 6px; }
+  .perf-card .perf-thumb, .perf-card .perf-ph { width: 60px; height: 80px; border-radius: 11px; }
+  .perf-photo { float: left; width: 104px; height: 139px; object-fit: cover; border-radius: 14px; margin: 4px 16px 8px 0; }
+  #perf-body .perf-head::after { content: ""; display: block; clear: both; }
+  #perf-body p { margin: 0 0 1.1em; font-family: 'Jost', sans-serif; font-size: 17.5px; line-height: 1.75; color: var(--text); }
+  #perf-body p.perf-meta { margin: 0 0 .5em; font-size: 13px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); }
+  #perf-body h4.perf-sub { margin: 22px 0 8px; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); }
+  #perf-body ul.perf-list { margin: 0 0 1.1em; padding-left: 1.15em; font-family: 'Jost', sans-serif; font-size: 16px; line-height: 1.6; color: var(--text); }
+  #perf-body ul.perf-list li { margin: 0 0 .3em; }
+  .perf-credit { margin-top: 34px; font-family: 'Jost', sans-serif; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
+  .perf-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
   /* ── HOME DOTS MENU (import/export) ── */
   #home-dots-wrap {
@@ -1376,6 +1396,10 @@
   <button id="atlas-home-card" class="sq-card atlas-card" onclick="openAtlasEntry()">
     <img class="atlas-card-img" id="atlas-home-img" src="notas/rosa.webp" alt="">
     <div><div class="sq-label" data-i18n="atlas_card_title">Notas olfativas</div><div class="sq-title" id="atlas-home-title">La rosa</div></div>
+  </button>
+  <button id="perf-home-card" class="sq-card perf-card" onclick="openPerfEntry()">
+    <span id="perf-home-thumb"></span>
+    <div><div class="sq-label" data-i18n="perf_card_title">Perfumistas</div><div class="sq-title" id="perf-home-title"></div></div>
   </button>
   <button id="home-add-btn" onclick="showPerfumes();openEdit(null);" title="Añadir perfume" data-i18n-title="title_add_perfume">＋</button>
 </div>
@@ -1772,6 +1796,23 @@
     <div id="atlas-body"></div>
     <div class="sq-sign" id="atlas-sign"></div>
     <button class="atlas-all" onclick="atlasBackToList()" data-i18n="atlas_all">Todas las notas olfativas</button>
+  </div>
+</div>
+<div class="modal-overlay page-overlay" id="modal-perf">
+  <div class="page-inner">
+    <button class="page-back" onclick="closeModal('modal-perf')" title="Volver" data-i18n-title="title_back"><span class="back-arrow-img"></span></button>
+    <div class="sq-label" data-i18n="atlas_section">Atlas</div>
+    <div class="page-title sq-page-title" data-i18n="perf_card_title">Perfumistas</div>
+    <div id="perf-list"></div>
+  </div>
+</div>
+<div class="modal-overlay page-overlay" id="modal-perf-entry">
+  <div class="page-inner">
+    <button class="page-back" onclick="closeModal('modal-perf-entry')" title="Volver" data-i18n-title="title_back"><span class="back-arrow-img"></span></button>
+    <div class="sq-label" id="perf-entry-label"></div>
+    <div class="page-title sq-page-title" id="perf-title"></div>
+    <div id="perf-body"></div>
+    <button class="atlas-all" onclick="perfBackToList()" data-i18n="perf_all">Todos los perfumistas</button>
   </div>
 </div>
 
@@ -4846,7 +4887,7 @@ function closePanelLangMenu() {
 const I18N = {
   es: {
     sq_section: "¿Sabías que…?", sq_more: "leer más",
-    atlas_section: "Atlas", atlas_card_title: "Notas olfativas", atlas_card_teaser: "Una guía para conocer, una a una, las notas que dan forma a los perfumes.", atlas_more: "explorar", atlas_all: "Todas las notas olfativas",
+    perf_card_title: "Perfumistas", perf_all: "Todos los perfumistas", perf_img: "Imagen", perf_pd: "dominio público", perf_via: "vía Wikimedia Commons", perf_edited: "Recortada y redimensionada.", atlas_section: "Atlas", atlas_card_title: "Notas olfativas", atlas_card_teaser: "Una guía para conocer, una a una, las notas que dan forma a los perfumes.", atlas_more: "explorar", atlas_all: "Todas las notas olfativas",
     menu_export: "Exportar", menu_import: "Importar",
     search_placeholder: "Buscar",
     home_search: "Buscar",
@@ -4943,7 +4984,7 @@ const I18N = {
   },
   en: {
     sq_section: "Did you know…?", sq_more: "read more",
-    atlas_section: "Atlas", atlas_card_title: "Olfactory notes", atlas_card_teaser: "A guide to the notes that shape perfumes, one at a time.", atlas_more: "explore", atlas_all: "All olfactory notes",
+    perf_card_title: "Perfumers", perf_all: "All perfumers", perf_img: "Image", perf_pd: "public domain", perf_via: "via Wikimedia Commons", perf_edited: "Cropped and resized.", atlas_section: "Atlas", atlas_card_title: "Olfactory notes", atlas_card_teaser: "A guide to the notes that shape perfumes, one at a time.", atlas_more: "explore", atlas_all: "All olfactory notes",
     menu_export: "Export", menu_import: "Import",
     search_placeholder: "Search",
     home_search: "Search",
@@ -39924,6 +39965,469 @@ function openAtlasEntry(id) {
   openModal('modal-atlas-entry');
 }
 
+// ══ PERFUMISTAS ═════════════════════════════════════════════════
+const PERF_ENTRIES = [
+ {
+  "id": "coty",
+  "sort": "Coty",
+  "img": "perfumistas/coty.webp",
+  "cred": {
+   "a": "André Taponier",
+   "l": "pd",
+   "u": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_Coty_1.jpg"
+  },
+  "t": {
+   "es": {
+    "title": "François Coty",
+    "meta": "1874–1934 · Francia",
+    "summary": [
+     "Perfumista y empresario francés nacido en Ajaccio, Córcega, considerado una de las figuras fundamentales en el nacimiento de la perfumería moderna. Revolucionó tanto la composición de las fragancias como su fabricación, presentación y comercialización. Creó perfumes históricos como La Rose Jacqueminot (1904), L'Origan (1905) y Chypre (1917), cuya estructura dio nombre a una de las grandes familias olfativas de la perfumería."
+    ],
+    "sections": [
+     {
+      "h": "Biografía y trayectoria",
+      "p": [
+       "Nacido como Joseph-Marie-François Spoturno en 1874, quedó huérfano a temprana edad y pasó parte de su juventud en Marsella. A finales del siglo XIX se trasladó a París, donde comenzó a interesarse por la perfumería. En 1904 viajó a Grasse para formarse en la casa Chiris, donde adquirió conocimientos sobre materias primas naturales y técnicas de composición.",
+       "Ese mismo año presentó La Rose Jacqueminot, fragancia que le proporcionó sus primeros éxitos comerciales y le permitió establecer su propia casa de perfumería en París. Su talento como creador estuvo acompañado de una visión empresarial innovadora: comprendió que el perfume debía concebirse como un producto integral en el que la fragancia, el frasco, la etiqueta y el embalaje formasen parte de una misma experiencia estética.",
+       "En 1905 adquirió terrenos en Suresnes, donde desarrolló un importante complejo industrial conocido como la Cité des Parfums. Allí centralizó progresivamente la fabricación de perfumes, cosméticos y productos de belleza. Colaboró con importantes empresas vidrieras, entre ellas Baccarat, y posteriormente con René Lalique, quien diseñó etiquetas para sus perfumes desde 1908 y frascos artísticos a partir de 1912.",
+       "Coty contribuyó decisivamente a democratizar el acceso a la perfumería de calidad, introduciendo productos en distintos formatos y precios y ampliando su distribución a través de grandes almacenes. Su influencia se extendió también al mundo editorial y político: llegó a adquirir importantes periódicos franceses y desarrolló una intensa actividad pública durante el periodo de entreguerras.",
+       "La crisis económica de 1929, los conflictos empresariales y sus controvertidas actividades políticas afectaron a sus últimos años. Falleció en Louveciennes, cerca de París, en 1934, dejando una de las herencias industriales y creativas más importantes de la historia del perfume."
+      ]
+     },
+     {
+      "h": "Perfumes",
+      "groups": [
+       {
+        "h": "Creaciones principales",
+        "ul": [
+         "La Rose Jacqueminot (Coty, 1904).",
+         "L'Origan (Coty, 1905).",
+         "Ambre Antique (Coty, 1905).",
+         "Chypre (Coty, 1917).",
+         "Émeraude (Coty, 1921)."
+        ]
+       },
+       {
+        "h": "Otras creaciones atribuidas",
+        "ul": [
+         "La Jacée (Coty, comienzos del siglo XX; fecha discutida).",
+         "Jasmin de Corse (Coty, 1906).",
+         "L'Ambréine (Coty, 1906).",
+         "La Violette Pourpre (Coty, 1906).",
+         "Le Vertige (Coty, 1906).",
+         "L'Effleurt (Coty, 1907).",
+         "Cyclamen (Coty, 1908).",
+         "Cologne Cordon Rouge (Coty, 1909).",
+         "Cologne Cordon Vert (Coty, 1909).",
+         "Muguet (Coty, 1910).",
+         "Styx (Coty, 1911).",
+         "Au Cœur des Calices (Coty, 1912).",
+         "Iris (Coty, 1913).",
+         "La Violette Ambrée (Coty, 1914).",
+         "Jacinthe (Coty, 1914).",
+         "Eau de Coty (Coty, 1920).",
+         "La Feuillaison (Coty, 1920).",
+         "Idylle (Coty, 1922).",
+         "Lilas Blanc (Coty, 1922).",
+         "Lilas Pourpre (Coty, 1922).",
+         "Paris (Coty, 1922).",
+         "La Fougeraie au Crépuscule (Coty, 1933)."
+        ]
+       },
+       {
+        "h": "Autoría compartida o discutida",
+        "ul": [
+         "L'Or (1912): atribución discutida entre François Coty y Vincent Roubert.",
+         "Knize Ten (1925): creación habitualmente relacionada con Vincent Roubert y François Coty; no debe presentarse como autoría individual indiscutible.",
+         "L'Aimant (Coty, 1927): atribuido a Coty y asociado también a la colaboración de Vincent Roubert."
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "roudnitska",
+  "sort": "Roudnitska",
+  "img": null,
+  "cred": null,
+  "t": {
+   "es": {
+    "title": "Edmond Roudnitska",
+    "meta": "1905–1996 · Francia",
+    "summary": [
+     "Perfumista y ensayista francés nacido en Niza, considerado uno de los grandes creadores de la perfumería del siglo XX. Defendió el perfume como una forma de expresión artística independiente y desarrolló un estilo caracterizado por la precisión, la claridad y la economía de medios. Entre sus composiciones más célebres figuran Femme (1944), Diorissimo (1956), Eau Sauvage (1966) y Diorella (1972)."
+    ],
+    "sections": [
+     {
+      "h": "Biografía y trayectoria",
+      "p": [
+       "Edmond Roudnitska nació en Niza en 1905. Comenzó su formación profesional en 1926 en Grasse, en la empresa Roure Bertrand, donde adquirió conocimientos sobre materias primas naturales y sintéticas y sobre las técnicas de composición de perfumes.",
+       "A finales de la década de 1920 se trasladó a la región de París y continuó su carrera en la industria de las composiciones aromáticas. Posteriormente trabajó para Fabriques de Laire, donde desarrolló su experiencia en la elaboración de bases y composiciones destinadas a diferentes casas de perfumería.",
+       "En 1942 conoció a Thérèse Delveaux, quien se convertiría en su esposa y estrecha colaboradora. En 1946 ambos fundaron Art et Parfum, un laboratorio independiente concebido para desarrollar sus propias composiciones con libertad creativa. En 1949 trasladaron su actividad a Cabris, cerca de Grasse, donde Roudnitska estableció su residencia y continuó trabajando durante el resto de su vida.",
+       "Su relación con Christian Dior fue especialmente importante. A partir de la década de 1950 creó para la firma algunas de las fragancias más influyentes de su historia, entre ellas Diorissimo, Eau Sauvage y Diorella. También trabajó para Rochas y Hermès, dejando una huella profunda en la perfumería francesa.",
+       "Su filosofía creativa se basaba en la búsqueda de la armonía y la precisión. Rechazaba las composiciones innecesariamente recargadas y defendía que un perfume debía poseer una identidad propia, una estructura reconocible y una verdadera intención artística. Fue además un firme defensor del reconocimiento de la autoría del perfumista y de la consideración del perfume como una obra creativa.",
+       "Escribió diversos ensayos y obras dedicados a la estética olfativa, entre ellos Le Parfum y L'Esthétique en question. Falleció en Cabris en 1996, a los 91 años."
+      ]
+     },
+     {
+      "h": "Perfumes",
+      "groups": [
+       {
+        "h": "Creaciones principales",
+        "ul": [
+         "Femme (Rochas, 1944).",
+         "Diorama (Christian Dior, 1948).",
+         "Eau d'Hermès (Hermès, 1951).",
+         "Diorissimo (Christian Dior, 1956).",
+         "Eau Sauvage (Christian Dior, 1966).",
+         "Diorella (Christian Dior, 1972).",
+         "Dior-Dior (Christian Dior, 1976).",
+         "Le Parfum de Thérèse (compuesto para su esposa hacia mediados del siglo XX; comercializado posteriormente por Éditions de Parfums Frédéric Malle en 2000)."
+        ]
+       },
+       {
+        "h": "Otras creaciones atribuidas",
+        "ul": [
+         "Mousseline (Rochas, 1946).",
+         "Mouche (Rochas, 1947).",
+         "Moustache (Rochas, 1949).",
+         "La Rose (Rochas, 1949).",
+         "Eau Fraîche (Christian Dior, 1953).",
+         "Diorling (Christian Dior, 1963).",
+         "Grande Eau d'Hermès (Hermès, 1987).",
+         "Hermès Rouge (Hermès, 1988).",
+         "Ocean Rain (Mario Valentino, 1990)."
+        ]
+       },
+       {
+        "h": "Autoría discutida",
+        "ul": [
+         "Cristalle Eau de Toilette (Chanel, 1974): la autoría principal corresponde a Henri Robert. Algunas fuentes mencionan una posible colaboración o asesoramiento de Roudnitska, pero no existe suficiente fundamento para incluirlo como creador confirmado."
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "jacquesguerlain",
+  "sort": "Guerlain 2",
+  "img": null,
+  "cred": null,
+  "t": {
+   "es": {
+    "title": "Jacques Guerlain",
+    "meta": "1874–1963 · Francia",
+    "summary": [
+     "Perfumista francés perteneciente a la tercera generación de la familia Guerlain y uno de los creadores más prolíficos e influyentes de la perfumería clásica. Durante más de medio siglo desarrolló la identidad olfativa de la casa familiar y compuso algunas de las obras maestras del siglo XX, como Après l'Ondée (1906), L'Heure Bleue (1912), Mitsouko (1919), Shalimar (1925) y Vol de Nuit (1933)."
+    ],
+    "sections": [
+     {
+      "h": "Biografía y trayectoria",
+      "p": [
+       "Jacques Guerlain nació en Colombes, cerca de París, el 7 de octubre de 1874. Era hijo de Gabriel Guerlain y sobrino de Aimé Guerlain, quien, al no tener descendencia, lo eligió como sucesor y comenzó a formarlo en la composición de perfumes cuando tenía aproximadamente dieciséis años.",
+       "Recibió una educación humanística en París y realizó estudios de química orgánica en la Sorbona, donde tuvo contacto con el laboratorio del químico Charles Friedel. Su formación científica complementó el aprendizaje práctico recibido en la empresa familiar.",
+       "Su primera composición conocida, Ambre, data de 1890. Sin embargo, su primera creación oficial para la casa suele identificarse con Le Jardin de Mon Curé (1895). En 1894 se incorporó formalmente a la empresa familiar y, en 1899, pasó a ocupar el puesto de perfumista principal, compartiendo la responsabilidad empresarial con su padre Gabriel y su hermano Pierre.",
+       "A lo largo de su carrera desarrolló un lenguaje olfativo extraordinariamente personal, caracterizado por la riqueza de los acordes, la delicadeza de las transiciones y la integración de ingredientes naturales con materiales sintéticos modernos. Su trabajo contribuyó decisivamente a establecer la identidad de Guerlain, especialmente mediante el acorde conocido como Guerlinade, que se convertiría en una de las señas de identidad de la casa.",
+       "Entre sus composiciones más celebradas se encuentran Après l'Ondée, L'Heure Bleue, Mitsouko y Shalimar. Esta última, presentada en 1925, se convirtió en una de las fragancias más influyentes de la historia y en una referencia fundamental para la evolución de la familia oriental o ambarada.",
+       "De carácter reservado y poco interesado en la exposición pública, Jacques Guerlain mantuvo una intensa actividad creativa durante décadas. En sus últimos años participó en la transmisión de conocimientos a su nieto Jean-Paul Guerlain, quien acabaría convirtiéndose en su sucesor dentro de la tradición familiar.",
+       "Falleció en París el 2 de mayo de 1963, dejando un catálogo extraordinariamente amplio y una influencia que todavía permanece en la perfumería contemporánea."
+      ]
+     },
+     {
+      "h": "Perfumes",
+      "groups": [
+       {
+        "h": "Creaciones principales",
+        "ul": [
+         "Ambre (Guerlain, 1890).",
+         "Le Jardin de Mon Curé (Guerlain, 1895).",
+         "À Travers Champs (Guerlain, 1898).",
+         "Voilà Pourquoi J'Aimais Rosine (Guerlain, 1900).",
+         "Fleur Qui Meurt (Guerlain, 1901).",
+         "Mouchoir de Monsieur (Guerlain, 1904).",
+         "Voilette de Madame (Guerlain, 1904).",
+         "Après l'Ondée (Guerlain, 1906).",
+         "Muguet (Guerlain, 1908).",
+         "Chypre de Paris (Guerlain, 1909).",
+         "Kadine (Guerlain, 1911).",
+         "L'Heure Bleue (Guerlain, 1912).",
+         "Mitsouko (Guerlain, 1919).",
+         "Shalimar (Guerlain, 1925).",
+         "Liu (Guerlain, 1929).",
+         "Vol de Nuit (Guerlain, 1933)."
+        ]
+       },
+       {
+        "h": "Otras creaciones atribuidas",
+        "ul": [
+         "Dix Pétales de Rose (Guerlain, 1899).",
+         "Bon Vieux Temps (Guerlain, 1902).",
+         "Aï Loë (Guerlain, 1905).",
+         "Sillage (Guerlain, 1907).",
+         "Quand Vient l'Été (Guerlain, 1910).",
+         "Pour Troubler (Guerlain, 1911).",
+         "Fol Arôme (Guerlain, 1912).",
+         "Vague Souvenir (Guerlain, 1912).",
+         "Mi-Mai (Guerlain, 1914).",
+         "Jasmiralda (Guerlain, 1917).",
+         "Eau de Fleurs de Cédrat (Guerlain, 1920).",
+         "Bouquet de Faunes (Guerlain, 1922).",
+         "Candide Effluve (Guerlain, 1922).",
+         "Jasmin (Guerlain, década de 1920).",
+         "Djédi (Guerlain, 1926).",
+         "Sous le Vent (Guerlain, 1933).",
+         "Véga (Guerlain, 1936).",
+         "Cachet Jaune (Guerlain, 1937).",
+         "Coque d'Or (Guerlain, 1937).",
+         "Kriss (Guerlain, 1942).",
+         "Fleur de Feu (Guerlain, 1948).",
+         "Atuana (Guerlain, 1952).",
+         "Chypre 53 (Guerlain, 1953).",
+         "Ode (Guerlain, 1955)."
+        ]
+       },
+       {
+        "h": "Autoría compartida o discutida",
+        "ul": [
+         "Eau de Cologne du Coq (1894): creación generalmente atribuida a Aimé Guerlain.",
+         "Chant d'Arômes (1962): creación de Jean-Paul Guerlain, relacionada con la etapa final de Jacques y con la transición generacional de la casa."
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "beaux",
+  "sort": "Beaux",
+  "img": "perfumistas/beaux.webp",
+  "cred": {
+   "a": "parfumsraffy.com",
+   "l": "pd",
+   "u": "https://commons.wikimedia.org/wiki/File:Ernest_Beaux.jpg"
+  },
+  "t": {
+   "es": {
+    "title": "Ernest Beaux",
+    "meta": "1881–1961 · Francia / Rusia",
+    "summary": [
+     "Perfumista franco-ruso nacido en Moscú, célebre por haber creado Chanel Nº 5 (1921), una de las fragancias más influyentes de todos los tiempos. Fue uno de los grandes protagonistas de la introducción de los aldehídos en la alta perfumería y desarrolló una importante carrera entre la casa rusa A. Rallet & Co., Chanel y Bourjois."
+    ],
+    "sections": [
+     {
+      "h": "Biografía y trayectoria",
+      "p": [
+       "Ernest Beaux nació en Moscú el 8 de diciembre de 1881, en el seno de una familia francesa vinculada a la perfumería. Su padre trabajaba para A. Rallet & Co., una de las principales empresas de perfumería de Rusia, fundada por el francés Alphonse Rallet y proveedora de la corte imperial.",
+       "En 1898 comenzó a trabajar en las instalaciones de Rallet como ayudante de laboratorio. Tras realizar su servicio militar en Francia, regresó a Moscú en 1902 y continuó su formación en perfumería bajo la dirección técnica de A. Lemercier. Con el paso de los años ascendió dentro de la empresa hasta convertirse en uno de sus principales responsables técnicos.",
+       "Durante su etapa en Rallet desarrolló diversas composiciones y adquirió una amplia experiencia en el empleo de materias primas naturales y sintéticas. Entre sus trabajos más importantes de este periodo destaca Bouquet de Napoléon (1912), seguido de Bouquet de Catherine (1913), que posteriormente sirvió de base para el desarrollo de Rallet Nº 1.",
+       "Tras la Primera Guerra Mundial y la Revolución Rusa, la actividad de Rallet se trasladó a Francia, donde la empresa quedó integrada en el entorno industrial de Chiris. Beaux continuó trabajando en la región de Grasse y, en 1920, fue presentado a Gabrielle Chanel por el gran duque Dmitri Pávlovich.",
+       "Chanel le encargó una serie de composiciones y eligió una de las muestras numeradas como Nº 5. La fragancia, presentada comercialmente en 1921, se convertiría en uno de los mayores éxitos de la historia de la perfumería. Su estructura floral aldehídica, su carácter abstracto y su extraordinaria difusión transformaron la percepción del perfume femenino.",
+       "En 1924 pasó a desempeñar responsabilidades técnicas y creativas tanto en Chanel como en Bourjois, donde desarrolló nuevas composiciones. Para esta última casa creó Soir de Paris (1928), conocida internacionalmente como Evening in Paris.",
+       "Además de Chanel Nº 5, firmó otras creaciones fundamentales para la casa francesa, entre ellas Nº 22, Gardénia, Cuir de Russie y Bois des Îles. Su influencia fue decisiva en la consolidación de una perfumería moderna que combinaba estructura clásica, materiales sintéticos y una concepción más abstracta de la composición.",
+       "Falleció en París el 9 de junio de 1961."
+      ]
+     },
+     {
+      "h": "Reconocimientos",
+      "ul": [
+       "Caballero de la Legión de Honor de Francia."
+      ]
+     },
+     {
+      "h": "Perfumes",
+      "groups": [
+       {
+        "h": "Creaciones principales",
+        "ul": [
+         "Bouquet de Napoléon (A. Rallet & Co., 1912).",
+         "Bouquet de Catherine (A. Rallet & Co., 1913).",
+         "Rallet Nº 1 (A. Rallet & Co., década de 1910).",
+         "Chanel Nº 5 (Chanel, 1921).",
+         "Chanel Nº 22 (Chanel, 1922).",
+         "Cuir de Russie (Chanel, 1924/1927).",
+         "Gardénia (Chanel, 1925).",
+         "Bois des Îles (Chanel, 1926).",
+         "Soir de Paris / Evening in Paris (Bourjois, 1928).",
+         "Kobako (Bourjois, 1936)."
+        ]
+       },
+       {
+        "h": "Otras creaciones atribuidas",
+        "ul": [
+         "Le Nº 1 (Rallet, década de 1920).",
+         "Premier Muguet (Bourjois, 1955)."
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "aimeguerlain",
+  "sort": "Guerlain 1",
+  "img": "perfumistas/aimeguerlain.webp",
+  "cred": {
+   "a": "G.Garitan",
+   "l": "CC BY-SA 4.0",
+   "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+   "u": "https://commons.wikimedia.org/wiki/File:Guerlain_Aim%C3%A9_1404640.jpg"
+  },
+  "t": {
+   "es": {
+    "title": "Aimé Guerlain",
+    "meta": "1834–1910 · Francia",
+    "summary": [
+     "Perfumista francés perteneciente a la segunda generación de la familia Guerlain e hijo del fundador de la casa. Fue una figura decisiva en la transición de la perfumería tradicional hacia la perfumería moderna. Su creación más célebre, Jicky (1889), está considerada uno de los grandes hitos de la historia del perfume por su innovadora combinación de materias naturales y moléculas sintéticas."
+    ],
+    "sections": [
+     {
+      "h": "Biografía y trayectoria",
+      "p": [
+       "Aimé Guerlain nació en París en 1834. Era el hijo mayor de Pierre-François-Pascal Guerlain, fundador de la casa Guerlain, y creció en un entorno estrechamente relacionado con la elaboración y comercialización de perfumes.",
+       "Recibió formación en el ámbito de la química y la composición, aprendiendo el oficio junto a su padre. Tras el fallecimiento de Pierre-François-Pascal en 1864, asumió la dirección creativa de la empresa familiar, mientras su hermano Gabriel se ocupaba principalmente de la gestión comercial y administrativa.",
+       "Durante las siguientes décadas desarrolló numerosas composiciones que contribuyeron a consolidar la reputación internacional de Guerlain. Su trabajo coincidió con una etapa de profundos cambios en la química aplicada a la perfumería, marcada por la aparición de nuevas moléculas sintéticas que ampliaron considerablemente las posibilidades de creación.",
+       "Su obra más importante fue Jicky, presentada en 1889. Esta fragancia supuso un punto de inflexión al combinar materias naturales con moléculas sintéticas como la vainillina y la cumarina, creando una composición abstracta que se alejaba de la simple reproducción de un aroma floral o natural. Su estructura aromática, con lavanda, cítricos y un fondo cálido y complejo, abrió nuevas posibilidades para la perfumería moderna.",
+       "Jicky está considerada una de las primeras grandes composiciones modernas y una referencia fundamental en el desarrollo de la familia fougère. Su carácter innovador también contribuyó a difuminar las convenciones de género de la perfumería de su época.",
+       "Aimé Guerlain no tuvo descendencia y preparó a su sobrino Jacques Guerlain como sucesor, formándolo desde joven en el arte de la composición. De este modo aseguró la continuidad creativa de la casa y transmitió una tradición familiar que alcanzaría una enorme proyección durante el siglo XX.",
+       "Además de su actividad como perfumista, participó en exposiciones y actividades institucionales relacionadas con la industria y las artes aplicadas. Fue distinguido con la Legión de Honor francesa en 1892.",
+       "Falleció en 1910, dejando a su sobrino Jacques la responsabilidad de continuar el desarrollo creativo de la casa Guerlain."
+      ]
+     },
+     {
+      "h": "Reconocimientos",
+      "ul": [
+       "Caballero de la Legión de Honor (Francia, 1892)."
+      ]
+     },
+     {
+      "h": "Perfumes",
+      "groups": [
+       {
+        "h": "Creaciones principales",
+        "ul": [
+         "Bouquet de l'Exposition (Guerlain, 1867).",
+         "Cuir de Russie (Guerlain, década de 1870).",
+         "Fleurs d'Italie (Guerlain, 1884).",
+         "Jicky (Guerlain, 1889).",
+         "Eau de Cologne du Coq (Guerlain, 1894)."
+        ]
+       },
+       {
+        "h": "Otras creaciones atribuidas",
+        "ul": [
+         "Poa Rosa (Guerlain, 1877).",
+         "Skine (Guerlain, 1885).",
+         "Rococo à la Parisienne (Guerlain, 1887).",
+         "Une Verveine se meurt (Guerlain, 1889).",
+         "Excellence (Guerlain, 1890).",
+         "Belle-France (Guerlain, 1892)."
+        ]
+       },
+       {
+        "h": "Autoría o cronología pendiente de confirmación",
+        "ul": [
+         "Fleurs de Guildo (Guerlain, década de 1880).",
+         "L'Eau Hégémonienne (Guerlain, década de 1890).",
+         "Au Bon Vieux Temps (Guerlain, década de 1890).",
+         "Marque Noire (Guerlain, década de 1890).",
+         "Belle Époque (Guerlain, década de 1890).",
+         "Shore's Caprice (Guerlain, década de 1890).",
+         "Cypriane (Guerlain, década de 1890).",
+         "Foin Coupé (Guerlain, década de 1890)."
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+];
+let _perfCur = null;
+function _perfText(e) { return e.t[currentLang] || e.t.es; }
+function _perfLast() { return PERF_ENTRIES[PERF_ENTRIES.length - 1]; }
+function _perfThumb(e) {
+  if (e.img) { const i = document.createElement('img'); i.className = 'perf-thumb'; i.alt = ''; i.src = e.img; return i; }
+  const s = document.createElement('span'); s.className = 'perf-ph'; s.setAttribute('aria-hidden', 'true');
+  const w = _perfText(e).title.split(' '); s.textContent = (w[0][0] + w[w.length - 1][0]).toUpperCase(); return s;
+}
+function renderPerf() {
+  const last = _perfLast();
+  if (last) {
+    const t = document.getElementById('perf-home-title'), th = document.getElementById('perf-home-thumb');
+    if (t) t.textContent = _perfText(last).title;
+    if (th) { th.textContent = ''; th.appendChild(_perfThumb(last)); }
+  }
+  const list = document.getElementById('perf-list'); if (!list) return;
+  list.textContent = '';
+  PERF_ENTRIES.slice().sort(function(a, b) { return a.sort.localeCompare(b.sort, currentLang, { sensitivity: 'base' }); }).forEach(function(e) {
+    const x = _perfText(e), b = document.createElement('button'); b.className = 'perf-item';
+    b.onclick = function() { openPerfEntry(e.id); };
+    b.appendChild(_perfThumb(e));
+    const d = document.createElement('div');
+    const ti = document.createElement('div'); ti.className = 'perf-item-title'; ti.textContent = x.title;
+    const me = document.createElement('div'); me.className = 'perf-item-meta'; me.textContent = x.meta;
+    d.appendChild(ti); d.appendChild(me); b.appendChild(d); list.appendChild(b);
+  });
+}
+function fillPerfEntry() {
+  const e = PERF_ENTRIES.find(function(z) { return z.id === _perfCur; }); if (!e) return;
+  const x = _perfText(e), d = I18N[currentLang] || I18N.en;
+  const lab = document.getElementById('perf-entry-label'); lab.textContent = '';
+  lab.appendChild(document.createTextNode('Atlas · '));
+  const cr = document.createElement('a'); cr.className = 'atlas-crumb'; cr.setAttribute('role', 'link'); cr.tabIndex = 0;
+  cr.textContent = d.perf_card_title || I18N.en.perf_card_title;
+  cr.onclick = function() { perfBackToList(); };
+  cr.onkeydown = function(ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); perfBackToList(); } };
+  lab.appendChild(cr);
+  document.getElementById('perf-title').textContent = x.title;
+  const body = document.getElementById('perf-body'); body.textContent = '';
+  const head = document.createElement('div'); head.className = 'perf-head';
+  if (e.img) { const im = document.createElement('img'); im.className = 'perf-photo'; im.src = e.img; im.alt = x.title; head.appendChild(im); }
+  const mp = document.createElement('p'); mp.className = 'perf-meta'; mp.textContent = x.meta; head.appendChild(mp);
+  x.summary.forEach(function(s) { const p = document.createElement('p'); p.textContent = s; head.appendChild(p); });
+  body.appendChild(head);
+  function ul(items) { const u = document.createElement('ul'); u.className = 'perf-list'; items.forEach(function(s) { const li = document.createElement('li'); li.textContent = s; u.appendChild(li); }); return u; }
+  x.sections.forEach(function(sec) {
+    const h = document.createElement('h3'); h.className = 'atlas-h'; h.textContent = sec.h; body.appendChild(h);
+    (sec.p || []).forEach(function(s) { const p = document.createElement('p'); p.textContent = s; body.appendChild(p); });
+    if (sec.ul) body.appendChild(ul(sec.ul));
+    (sec.groups || []).forEach(function(g) {
+      const sh = document.createElement('h4'); sh.className = 'perf-sub'; sh.textContent = g.h; body.appendChild(sh); body.appendChild(ul(g.ul));
+    });
+  });
+  if (e.cred) {
+    const c = document.createElement('p'); c.className = 'perf-credit';
+    c.appendChild(document.createTextNode((d.perf_img || 'Imagen') + ': ' + e.cred.a + ' · '));
+    if (e.cred.lu) { const la = document.createElement('a'); la.href = e.cred.lu; la.target = '_blank'; la.rel = 'noopener'; la.textContent = e.cred.l; c.appendChild(la); }
+    else { c.appendChild(document.createTextNode(d.perf_pd)); }
+    c.appendChild(document.createTextNode(' · '));
+    const wa = document.createElement('a'); wa.href = e.cred.u; wa.target = '_blank'; wa.rel = 'noopener'; wa.textContent = d.perf_via; c.appendChild(wa);
+    c.appendChild(document.createTextNode('. ' + d.perf_edited));
+    body.appendChild(c);
+  }
+}
+function openPerf() { renderPerf(); document.getElementById('modal-perf').scrollTop = 0; openModal('modal-perf'); }
+function perfBackToList() {
+  const list = document.getElementById('modal-perf');
+  if (list.classList.contains('open')) { closeModal('modal-perf-entry'); }
+  else { document.getElementById('modal-perf-entry').classList.remove('open'); openPerf(); }
+}
+function openPerfEntry(id) {
+  _perfCur = id || _perfLast().id; fillPerfEntry();
+  document.getElementById('modal-perf-entry').scrollTop = 0; openModal('modal-perf-entry');
+}
+
 function applyLanguage(lang) {
   currentLang = lang;
   const dict = I18N[lang] || I18N.es;
@@ -39961,6 +40465,7 @@ function applyLanguage(lang) {
   if (typeof render === 'function') render();
   if (typeof renderSq === 'function') renderSq();
   if (typeof renderAtlas === 'function') { renderAtlas(); if (isOpen('modal-atlas-entry')) fillAtlasEntry(); }
+  if (typeof renderPerf === 'function') { renderPerf(); if (isOpen('modal-perf-entry')) fillPerfEntry(); }
   if (isOpen('modal-classification') && typeof renderClassification === 'function') renderClassification();
   if (isOpen('modal-fields') && typeof renderFieldMgr === 'function') renderFieldMgr();
   if (isOpen('modal-families') && typeof renderFamilyMgr === 'function') renderFamilyMgr();
