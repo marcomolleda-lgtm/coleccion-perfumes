@@ -1245,6 +1245,7 @@
   .atlas-group:first-child { margin-top: 6px; }
   .atlas-none { padding: 18px 0; font-family: 'Jost', sans-serif; font-size: 15px; color: var(--text-muted); }
   #atlas-body p { margin: 0 0 1.1em; font-family: 'Jost', sans-serif; font-size: 17.5px; line-height: 1.75; color: var(--text); }
+  .list-count { font-family: 'Jost', sans-serif; font-size: .55em; font-weight: 400; color: var(--text-muted); white-space: nowrap; }
   /* ── PERFUMISTAS ── */
   #modal-perf .page-inner, #modal-perf-entry .page-inner { text-align: left; }
   .perf-item { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 0; border: none; border-bottom: 1px solid var(--border, #e4e2dc); background: none; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1267,7 +1268,9 @@
   .perf-credit { margin-top: 34px; font-family: 'Jost', sans-serif; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
   .perf-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   /* S de Scentic entre la presentación del perfumista y la biografía (altura = tamaño; cambiar solo este número) */
-  #perf-body img.atlas-s { display: block; height: 56px; width: auto; margin: 14px auto 4px; }
+  #perf-body .perf-head p:last-child { margin-bottom: 0; }
+  #perf-body .perf-head .perf-photo { margin-bottom: 0; }
+  #perf-body img.atlas-s { display: block; height: 56px; width: auto; margin: 10px auto 4px; }
   #perf-body img.atlas-s + h3.atlas-h { margin-top: 14px; }
 
   /* ── HOME DOTS MENU (import/export) ── */
@@ -1780,7 +1783,7 @@
     <button class="page-back" onclick="closeModal('modal-atlas')" title="Volver" data-i18n-title="title_back"><span class="back-arrow-img"></span></button>
     <div class="sq-label" data-i18n="atlas_section">Atlas</div>
     <button class="atlas-search-btn" id="atlas-search-btn" onclick="atlasToggleSearch()" title="Buscar" aria-label="Buscar" aria-expanded="false" data-i18n-title="atlas_search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button>
-    <div class="page-title sq-page-title" data-i18n="atlas_card_title">Notas olfativas</div>
+    <div class="page-title sq-page-title"><span data-i18n="atlas_card_title">Notas olfativas</span> <span class="list-count" id="atlas-count"></span></div>
     <div class="atlas-sort" id="atlas-sort" role="group" aria-label="Ordenar">
       <button type="button" class="atlas-sort-btn" data-sort="abc" aria-pressed="true" onclick="atlasSetSort('abc')" title="Orden alfabético" aria-label="Orden alfabético" data-i18n-title="atlas_sort_abc">abc</button>
       <button type="button" class="atlas-sort-btn" data-sort="recent" aria-pressed="false" onclick="atlasSetSort('recent')" title="Más recientes primero" aria-label="Más recientes primero" data-i18n-title="atlas_sort_recent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><polyline points="12,7 12,12 15.5,14"/></svg></button>
@@ -1806,7 +1809,11 @@
   <div class="page-inner">
     <button class="page-back" onclick="closeModal('modal-perf')" title="Volver" data-i18n-title="title_back"><span class="back-arrow-img"></span></button>
     <div class="sq-label" data-i18n="atlas_section">Atlas</div>
-    <div class="page-title sq-page-title" data-i18n="perf_card_title">Perfumistas</div>
+    <div class="page-title sq-page-title"><span data-i18n="perf_card_title">Perfumistas</span> <span class="list-count" id="perf-count"></span></div>
+    <div class="atlas-sort" id="perf-sort" role="group" aria-label="Ordenar">
+      <button type="button" class="atlas-sort-btn" data-sort="abc" aria-pressed="true" onclick="perfSetSort('abc')" title="Orden alfabético" aria-label="Orden alfabético" data-i18n-title="atlas_sort_abc">abc</button>
+      <button type="button" class="atlas-sort-btn" data-sort="recent" aria-pressed="false" onclick="perfSetSort('recent')" title="Más recientes primero" aria-label="Más recientes primero" data-i18n-title="atlas_sort_recent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><polyline points="12,7 12,12 15.5,14"/></svg></button>
+    </div>
     <div id="perf-list"></div>
   </div>
 </div>
@@ -41217,6 +41224,7 @@ function renderAtlas() {
     if (im && im.getAttribute('src') !== last.thumb) im.setAttribute('src', last.thumb);
   }
   const list = document.getElementById('atlas-list'); if (!list) return;
+  document.getElementById('atlas-count').textContent = '(' + ATLAS_ENTRIES.length + ')';
   list.textContent = '';
   document.querySelectorAll('#atlas-sort .atlas-sort-btn').forEach(function(bt) { bt.setAttribute('aria-pressed', bt.getAttribute('data-sort') === _atlasSort ? 'true' : 'false'); if (bt.title) bt.setAttribute('aria-label', bt.title); });
   const inp = document.getElementById('atlas-search-input');
@@ -45006,6 +45014,23 @@ function _perfThumb(e) {
   const s = document.createElement('span'); s.className = 'perf-ph'; s.setAttribute('aria-hidden', 'true');
   const w = _perfText(e).title.split(' '); s.textContent = (w[0][0] + w[w.length - 1][0]).toUpperCase(); return s;
 }
+let _perfSort = 'abc';
+try { if (localStorage.getItem('scentic-perf-sort') === 'recent') _perfSort = 'recent'; } catch (err) {}
+function perfSetSort(m) {
+  _perfSort = m;
+  try { localStorage.setItem('scentic-perf-sort', m); } catch (err) {}
+  renderPerf();
+}
+function _perfSorted() {
+  const items = PERF_ENTRIES.slice();
+  if (_perfSort === 'recent') {
+    // Parquet está al final de PERF_ENTRIES solo para salir en la portada: aquí vuelve a su sitio por fecha de alta
+    const p = items.findIndex(function(e) { return e.id === 'parquet'; });
+    if (p > -1) { const pq = items.splice(p, 1)[0]; items.splice(items.findIndex(function(e) { return e.id === 'almeras'; }) + 1, 0, pq); }
+    return items.reverse();
+  }
+  return items.sort(function(a, b) { return a.sort.localeCompare(b.sort, currentLang, { sensitivity: 'base' }); });
+}
 function renderPerf() {
   const last = _perfLast();
   if (last) {
@@ -45015,7 +45040,9 @@ function renderPerf() {
   }
   const list = document.getElementById('perf-list'); if (!list) return;
   list.textContent = '';
-  PERF_ENTRIES.slice().sort(function(a, b) { return a.sort.localeCompare(b.sort, currentLang, { sensitivity: 'base' }); }).forEach(function(e) {
+  document.getElementById('perf-count').textContent = '(' + PERF_ENTRIES.length + ')';
+  document.querySelectorAll('#perf-sort .atlas-sort-btn').forEach(function(bt) { bt.setAttribute('aria-pressed', bt.getAttribute('data-sort') === _perfSort ? 'true' : 'false'); if (bt.title) bt.setAttribute('aria-label', bt.title); });
+  _perfSorted().forEach(function(e) {
     const x = _perfText(e), b = document.createElement('button'); b.className = 'perf-item';
     b.onclick = function() { openPerfEntry(e.id); };
     b.appendChild(_perfThumb(e));
